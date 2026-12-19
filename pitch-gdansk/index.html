@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zen Home — Koncepcja Prezentacji 360° | Angielska Grobla, Gdańsk Śródmieście (74 m²)</title>
+  <meta name="description" content="Koncepcja wirtualnego spaceru 360° oraz rolki wideo MP4 przygotowana dla Zen Home dla oferty 74 m², 3 pokoje, ul. Świętej Barbary, Gdańsk Śródmieście. 100% open-source, 0 zł/mies." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1013'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23d9b87e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d9b87e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../vendor/pannellum.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Full-Bleed 360° WebGL Canvas -->
+  <div id="panorama" aria-label="Interaktywny spacer 360 stopni po apartamencie"></div>
+
+  <!-- Subtle top & bottom gradient scrims for legibility -->
+  <div class="scrim scrim-top" aria-hidden="true"></div>
+  <div class="scrim scrim-bottom" aria-hidden="true"></div>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-top">
+    <!-- White-Label Agency & Verified Property Card -->
+    <div class="brand-card glass">
+      <div class="demo-pill" id="pitchBadge" data-i18n="pitchBadge">KONCEPCJA PREZENTACJI 360° · DEMO DLA ZEN HOME</div>
+      <div class="brand-row">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="agencyBrandName" class="agency-name">ZEN HOME</span>
+        <a
+          class="source-link"
+          href="https://ogloszenia.trojmiasto.pl/nieruchomosci-mam-do-wynajecia/nowoczesne-3-pokoje-74-m2-balkon-gdansk-srod-ogl66594982.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-i18n="sourceLink"
+        >Oryginalne ogłoszenie ↗</a>
+      </div>
+      <h1 class="property-title" data-i18n="propertyTitle">Angielska Grobla · ul. Świętej Barbary</h1>
+      <div class="spec-strip" role="list" aria-label="Parametry oferty">
+        <span class="spec-pill" role="listitem" data-i18n="specDistrict">Gdańsk Śródmieście</span>
+        <span class="spec-pill" role="listitem">74 m²</span>
+        <span class="spec-pill" role="listitem" data-i18n="specRooms">3 pokoje</span>
+        <span class="spec-pill" role="listitem" data-i18n="specFloor">1. piętro · 2020</span>
+        <span class="spec-pill spec-price" role="listitem" data-i18n="specPrice">4 300 zł/mies.</span>
+      </div>
+    </div>
+
+    <!-- Top-Right Action Toolbar -->
+    <nav class="action-bar" aria-label="Akcje spaceru">
+      <button id="btnWalkthrough" class="btn btn-primary glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span data-i18n="playWalkthrough">Auto-spacer</span>
+      </button>
+
+      <button id="btnVideo" class="btn glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l5-3v12l-5-3z"/></svg>
+        <span data-i18n="mp4Reel">Wideo MP4</span>
+      </button>
+
+      <button id="btnEmbed" class="btn glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span data-i18n="otodomEmbed">Otodom / Embed</span>
+      </button>
+
+      <button id="btnLang" class="btn btn-compact glass" type="button" aria-label="Switch language">
+        <span id="langLabel">EN</span>
+      </button>
+
+      <button id="btnFullscreen" class="btn btn-icon glass" type="button" aria-label="Pełny ekran" title="Pełny ekran">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Interactive SVG Floor Plan Minimap with Live Viewing-Cone Radar -->
+  <aside id="floorplanPanel" class="floorplan-panel glass" aria-label="Plan mieszkania">
+    <div class="fp-header">
+      <span class="fp-title" data-i18n="floorplanTitle">PLAN MIESZKANIA · 74 m²</span>
+      <button id="fpCollapseBtn" class="fp-toggle" type="button" aria-label="Zwiń plan">&minus;</button>
+    </div>
+    <div class="fp-body">
+      <svg id="floorplanSvg" viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schematyczny plan mieszkania 74 m²">
+        <!-- Outer walls -->
+        <rect x="10" y="10" width="260" height="180" rx="6" class="fp-shell"/>
+
+        <!-- Balkon z widokiem na park (top strip) -->
+        <g class="fp-room" data-room="balkon" tabindex="0" role="button" aria-label="Balkon z widokiem na park">
+          <rect x="16" y="16" width="248" height="36" rx="4" class="fp-zone"/>
+          <text x="140" y="37" class="fp-label" data-fp-label="balkon">BALKON · PARK</text>
+        </g>
+
+        <!-- Salon z otwartą kuchnią (center full-width loft zone) -->
+        <g class="fp-room active" data-room="salon" tabindex="0" role="button" aria-label="Salon z otwartą kuchnią">
+          <rect x="16" y="56" width="248" height="68" rx="4" class="fp-zone"/>
+          <text x="140" y="112" class="fp-label" data-fp-label="salon">SALON + KUCHNIA</text>
+        </g>
+
+        <!-- 2 Sypialnie (bottom-left) -->
+        <g class="fp-room" data-room="sypialnia" tabindex="0" role="button" aria-label="Sypialnia">
+          <rect x="16" y="128" width="144" height="56" rx="4" class="fp-zone"/>
+          <text x="88" y="160" class="fp-label" data-fp-label="sypialnia">SYPIALNIA</text>
+        </g>
+
+        <!-- 2 Łazienki (bottom-right) -->
+        <g class="fp-room" data-room="lazienka" tabindex="0" role="button" aria-label="Łazienka">
+          <rect x="164" y="128" width="100" height="56" rx="4" class="fp-zone"/>
+          <text x="214" y="160" class="fp-label" data-fp-label="lazienka">ŁAZIENKA</text>
+        </g>
+
+        <!-- Live Viewing-Cone Radar -->
+        <g id="radarGroup" transform="translate(140, 86)">
+          <g id="radarCone">
+            <path d="M0,0 L-19,-30 A36,36 0 0,1 19,-30 Z" class="fp-cone"/>
+          </g>
+          <circle cx="0" cy="0" r="5" class="fp-dot-outer"/>
+          <circle cx="0" cy="0" r="2.4" class="fp-dot-inner"/>
+        </g>
+      </svg>
+      <div class="fp-hint" data-i18n="floorplanHint">Kliknij pomieszczenie · Przeciągnij, aby się rozejrzeć</div>
+    </div>
+  </aside>
+
+  <!-- Floating Info Hotspot Card -->
+  <div id="infoToast" class="info-toast glass hidden" role="status" aria-live="polite">
+    <div class="info-toast-head">
+      <span id="infoToastTitle" class="info-toast-title"></span>
+      <button id="infoToastClose" class="info-toast-close" type="button" aria-label="Zamknij">&times;</button>
+    </div>
+    <p id="infoToastBody" class="info-toast-body"></p>
+  </div>
+
+  <!-- Auto-Walkthrough Status Pill -->
+  <div id="walkthroughBanner" class="walkthrough-banner glass hidden" role="status" aria-live="polite">
+    <span class="wt-pulse" aria-hidden="true"></span>
+    <span id="wtStatusText">Auto-spacer · Salon z otwartą kuchnią</span>
+    <button id="wtStopBtn" class="wt-stop" type="button" data-i18n="stop">Zatrzymaj</button>
+  </div>
+
+  <!-- Bottom Room Dock & Transparent Concept Disclaimer -->
+  <footer class="hud-bottom">
+    <div class="room-dock glass" id="roomDock" role="tablist" aria-label="Pomieszczenia"></div>
+    <div class="bottom-meta">
+      <span id="conceptNote" data-i18n="conceptNote">Wizualizacja koncepcyjna 360° oparta na publicznych parametrach oferty (Trojmiasto.pl #ogl66594982) · Open-source Pannellum · 0 zł/mies.</span>
+    </div>
+  </footer>
+
+  <!-- Modal: MP4 Walkthrough Reel -->
+  <div id="videoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="modal-card glass">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" data-i18n="videoKicker">ROLKA WIDEO MP4 · REELS / TIKTOK / YOUTUBE / OTODOM</div>
+          <h2 id="videoModalTitle" class="modal-title" data-i18n="videoTitle">Spacer wideo 16 s — Angielska Grobla (74 m²)</h2>
+        </div>
+        <button class="modal-close" data-close-modal="videoModal" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="video-wrap">
+        <video id="reelVideo" controls playsinline preload="metadata" poster="./assets/thumb-salon.jpg">
+          <source src="./assets/walkthrough-reel.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="modal-foot">
+        <p class="modal-note" data-i18n="videoNote">Wyrenderowane w FFmpeg (0 zł opłat SaaS) — gotowe do publikacji na YouTube (akceptowane przez API Otodom/OLX), Instagram Reels, TikTok oraz w ogłoszeniach dla ekspatów.</p>
+        <a class="btn btn-primary" href="./assets/walkthrough-reel.mp4" download="zen-home-angielska-grobla-74m2-reel.mp4" data-i18n="downloadMp4">Pobierz MP4 (2,5 MB)</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Otodom / Trojmiasto / Website Embed -->
+  <div id="embedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="embedModalTitle">
+    <div class="modal-card glass">
+      <div class="modal-head">
+        <div>
+          <div class="modal-kicker" data-i18n="embedKicker">ZERO ABONAMENTU · WHITE-LABEL DLA BIURA</div>
+          <h2 id="embedModalTitle" class="modal-title" data-i18n="embedTitle">Wklej do ogłoszenia lub na zenhome.com.pl</h2>
+        </div>
+        <button class="modal-close" data-close-modal="embedModal" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+
+      <div class="embed-block">
+        <label class="embed-label" for="directLinkInput" data-i18n="directLinkLabel">Bezpośredni link HTTPS (Trojmiasto.pl, Otodom, OLX, WhatsApp dla najemców zdalnych)</label>
+        <div class="copy-row">
+          <input id="directLinkInput" class="embed-input" type="text" readonly />
+          <button id="copyDirectBtn" class="btn btn-primary" type="button" data-i18n="copy">Kopiuj</button>
+        </div>
+      </div>
+
+      <div class="embed-block">
+        <label class="embed-label" for="iframeInput" data-i18n="iframeLabel">Kod &lt;iframe&gt; na stronę biura (WordPress / zenhome.com.pl)</label>
+        <div class="copy-row">
+          <input id="iframeInput" class="embed-input" type="text" readonly />
+          <button id="copyIframeBtn" class="btn btn-primary" type="button" data-i18n="copy">Kopiuj</button>
+        </div>
+      </div>
+
+      <div class="embed-benefits">
+        <div class="benefit-item">
+          <strong data-i18n="ben1Title">0 zł / mies.</strong>
+          <span data-i18n="ben1Desc">Brak abonamentu Matterport/Kuula i brak znaków wodnych.</span>
+        </div>
+        <div class="benefit-item">
+          <strong data-i18n="ben2Title">PL + EN dla ekspatów</strong>
+          <span data-i18n="ben2Desc">Idealne dla klientów korporacyjnych wynajmujących zdalnie przed przylotem.</span>
+        </div>
+        <div class="benefit-item">
+          <strong data-i18n="ben3Title">Gotowe w 24h</strong>
+          <span data-i18n="ben3Desc">Wystarczą ujęcia 360° lub zdjęcia z telefonu z prawdziwego mieszkania.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../vendor/pannellum.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
