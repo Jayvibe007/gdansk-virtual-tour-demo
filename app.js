@@ -223,7 +223,7 @@
   const ROOM_ORDER = ["living", "kitchen", "bedroom", "bathroom", "balcony"];
 
   const FLOORPLAN_COORDS = {
-    living:   { x: 88,  y: 94 },
+    living:   { x: 88,  y: 86 },
     kitchen:  { x: 214, y: 94 },
     bedroom:  { x: 88,  y: 159 },
     bathroom: { x: 214, y: 159 },
@@ -331,11 +331,11 @@
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>' +
       '<span class="hs-tooltip"></span>';
     updateWalkHotspotLabel(hotSpotDiv, args.target);
-    hotSpotDiv.addEventListener("click", (e) => {
-      e.stopPropagation();
-      stopWalkthrough();
-      goToRoom(args.target);
-    });
+  }
+
+  function onWalkHotspotClick(_e, args) {
+    stopWalkthrough();
+    goToRoom(args.target);
   }
 
   function updateWalkHotspotLabel(el, targetRoom) {
@@ -348,11 +348,11 @@
   function createInfoHotspot(hotSpotDiv, args) {
     hotSpotDiv.classList.add("hs-info");
     hotSpotDiv.dataset.infoId = args.id;
-    hotSpotDiv.textContent = "i";
-    hotSpotDiv.addEventListener("click", (e) => {
-      e.stopPropagation();
-      openInfoPopover(args.id);
-    });
+    hotSpotDiv.innerHTML = "<span>i</span>";
+  }
+
+  function onInfoHotspotClick(_e, args) {
+    openInfoPopover(args.id);
   }
 
   function openInfoPopover(infoId) {
@@ -378,16 +378,24 @@
         hotSpots.push({
           pitch: w.pitch,
           yaw: w.yaw,
+          type: "custom",
+          cssClass: "hs-walk",
           createTooltipFunc: createWalkHotspot,
-          createTooltipArgs: { target: w.target }
+          createTooltipArgs: { target: w.target },
+          clickHandlerFunc: onWalkHotspotClick,
+          clickHandlerArgs: { target: w.target }
         });
       }
       for (const inf of s.info) {
         hotSpots.push({
           pitch: inf.pitch,
           yaw: inf.yaw,
+          type: "custom",
+          cssClass: "hs-info",
           createTooltipFunc: createInfoHotspot,
-          createTooltipArgs: { id: inf.id }
+          createTooltipArgs: { id: inf.id },
+          clickHandlerFunc: onInfoHotspotClick,
+          clickHandlerArgs: { id: inf.id }
         });
       }
       scenes[roomId] = {

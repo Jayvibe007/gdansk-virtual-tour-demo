@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Motława Loft Residence — 360° Virtual Tour Demo | Gdańsk</title>
   <meta name="description" content="100% free, open-source, self-hosted white-label 360° apartment virtual tour demo for Gdańsk real estate agencies, landlords, and short-term rentals." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1013'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23d9b87e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23d9b87e'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./vendor/pannellum.css" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -122,7 +123,7 @@
         <!-- Open-Plan Living Room (center-left) -->
         <g class="fp-room active" data-room="living" tabindex="0" role="button" aria-label="Living Room">
           <rect x="16" y="58" width="144" height="72" rx="4" class="fp-zone"/>
-          <text x="88" y="96" class="fp-label" data-fp-label="living">LIVING</text>
+          <text x="88" y="118" class="fp-label" data-fp-label="living">LIVING</text>
         </g>
 
         <!-- Designer Kitchen & Dining (center-right) -->
@@ -246,7 +247,7 @@
         <button class="modal-close" type="button" data-close="videoModal" aria-label="Close">&times;</button>
       </div>
       <div class="video-wrap">
-        <video id="walkthroughVideo" controls playsinline preload="metadata" poster="./assets/thumb-living.jpg">
+        <video id="walkthroughVideo" controls playsinline preload="none" poster="./assets/thumb-living.jpg">
           <source src="./assets/walkthrough-demo.mp4" type="video/mp4" />
         </video>
       </div>

@@ -541,6 +541,14 @@ html, body {
 }
 
 /* Custom Pannellum Architectural Hotspots */
+.pnlm-hotspot-base.hs-walk {
+  background-image: none !important;
+  visibility: visible !important;
+}
+.pnlm-hotspot-base.hs-info {
+  background-image: none !important;
+  visibility: visible !important;
+}
 .hs-walk {
   width: 44px;
   height: 44px;
@@ -575,6 +583,10 @@ html, body {
 }
 .hs-walk:hover svg { color: #141416; }
 
+.hs-walk span.hs-tooltip {
+  visibility: visible !important;
+  display: block !important;
+}
 .hs-tooltip {
   position: absolute;
   bottom: calc(100% + 10px);
