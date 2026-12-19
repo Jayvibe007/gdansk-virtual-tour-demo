@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Motława Loft Residence — 360° Virtual Tour Demo | Gdańsk</title>
+  <meta name="description" content="100% free, open-source, self-hosted white-label 360° apartment virtual tour demo for Gdańsk real estate agencies, landlords, and short-term rentals." />
+  <link rel="stylesheet" href="./vendor/pannellum.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Full-Bleed 360° WebGL Canvas -->
+  <div id="panorama" aria-label="Interactive 360-degree apartment tour"></div>
+
+  <!-- Subtle top & bottom gradient scrims for legibility -->
+  <div class="scrim scrim-top" aria-hidden="true"></div>
+  <div class="scrim scrim-bottom" aria-hidden="true"></div>
+
+  <!-- Top HUD Bar -->
+  <header class="hud-top">
+    <!-- White-Label Brand & Property Header -->
+    <div class="brand-card glass">
+      <div class="demo-pill" data-i18n="demoBadge">DEMO SHOWCASE · SAMPLE PROPERTY</div>
+      <div class="brand-row">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span id="agencyBrandName" class="agency-name">GDAŃSK 360° STUDIO</span>
+      </div>
+      <h1 class="property-title" data-i18n="propertyTitle">Motława Loft Residence</h1>
+      <p class="property-meta" data-i18n="propertyMeta">Gdańsk Śródmieście · 86 m² · 5 Rooms · 360° Interactive</p>
+    </div>
+
+    <!-- Top-Right Action Toolbar -->
+    <nav class="action-bar" aria-label="Tour actions">
+      <button id="btnWalkthrough" class="btn btn-primary glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <span data-i18n="playWalkthrough">Play Walkthrough</span>
+      </button>
+
+      <button id="btnVideo" class="btn glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 9l5-3v12l-5-3z"/></svg>
+        <span data-i18n="mp4Reel">MP4 Reel</span>
+      </button>
+
+      <button id="btnAgency" class="btn glass" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        <span data-i18n="agencyMode">Agency Mode</span>
+      </button>
+
+      <button id="btnBook" class="btn glass btn-accent-outline" type="button">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <span data-i18n="bookViewing">Book Viewing</span>
+      </button>
+
+      <div class="lang-toggle glass" role="group" aria-label="Language">
+        <button id="langEn" class="lang-btn active" type="button" data-lang="en">EN</button>
+        <button id="langPl" class="lang-btn" type="button" data-lang="pl">PL</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Right-Side Vertical Camera Controls -->
+  <aside class="camera-controls glass" aria-label="Viewer controls">
+    <button id="ctrlZoomIn" class="icon-btn" type="button" title="Zoom In" aria-label="Zoom In">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button id="ctrlZoomOut" class="icon-btn" type="button" title="Zoom Out" aria-label="Zoom Out">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+    </button>
+    <div class="ctrl-divider"></div>
+    <button id="ctrlAutoRotate" class="icon-btn" type="button" title="Auto-Rotate" aria-label="Auto-Rotate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+    <button id="ctrlGyro" class="icon-btn" type="button" title="Gyroscope" aria-label="Gyroscope">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/><ellipse cx="12" cy="12" rx="3.5" ry="9"/></svg>
+    </button>
+    <button id="ctrlFloorplan" class="icon-btn mobile-only-ctrl" type="button" title="Floor Plan" aria-label="Toggle Floor Plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h10v9M13 3v9h8"/></svg>
+    </button>
+    <button id="ctrlFullscreen" class="icon-btn" type="button" title="Fullscreen" aria-label="Fullscreen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+  </aside>
+
+  <!-- Guided Walkthrough Editorial Caption Bar -->
+  <div id="walkthroughBanner" class="walkthrough-banner glass hidden" role="status" aria-live="polite">
+    <div class="wt-left">
+      <span class="wt-badge" data-i18n="guidedActive">GUIDED TOUR</span>
+      <span id="wtStepCount" class="wt-step">1 / 5</span>
+      <span id="wtCaption" class="wt-caption"></span>
+    </div>
+    <button id="wtStopBtn" class="wt-stop" type="button" data-i18n="stop">Stop</button>
+  </div>
+
+  <!-- Info Hotspot Editorial Popover -->
+  <div id="infoPopover" class="info-popover glass hidden" role="dialog" aria-modal="false">
+    <button id="infoClose" class="popover-close" type="button" aria-label="Close">&times;</button>
+    <div class="info-tag" id="infoTag">FEATURE</div>
+    <h3 class="info-title" id="infoTitle"></h3>
+    <p class="info-body" id="infoBody"></p>
+  </div>
+
+  <!-- Interactive SVG Floor Plan Minimap -->
+  <section id="floorplanPanel" class="floorplan-card glass" aria-label="Interactive floor plan">
+    <div class="fp-header">
+      <div>
+        <span class="fp-title" data-i18n="floorPlan">Floor Plan</span>
+        <span class="fp-area">86 m²</span>
+      </div>
+      <button id="fpCollapseBtn" class="fp-toggle" type="button" aria-label="Collapse floor plan">&minus;</button>
+    </div>
+    <div class="fp-body">
+      <svg id="floorplanSvg" viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Apartment floor plan">
+        <!-- Outer architectural walls -->
+        <rect x="10" y="10" width="260" height="180" rx="6" class="fp-shell"/>
+
+        <!-- Waterfront Terrace (top strip) -->
+        <g class="fp-room" data-room="balcony" tabindex="0" role="button" aria-label="Waterfront Terrace">
+          <rect x="16" y="16" width="248" height="38" rx="4" class="fp-zone"/>
+          <text x="140" y="38" class="fp-label" data-fp-label="balcony">TERRACE</text>
+        </g>
+
+        <!-- Open-Plan Living Room (center-left) -->
+        <g class="fp-room active" data-room="living" tabindex="0" role="button" aria-label="Living Room">
+          <rect x="16" y="58" width="144" height="72" rx="4" class="fp-zone"/>
+          <text x="88" y="96" class="fp-label" data-fp-label="living">LIVING</text>
+        </g>
+
+        <!-- Designer Kitchen & Dining (center-right) -->
+        <g class="fp-room" data-room="kitchen" tabindex="0" role="button" aria-label="Kitchen and Dining">
+          <rect x="164" y="58" width="100" height="72" rx="4" class="fp-zone"/>
+          <text x="214" y="96" class="fp-label" data-fp-label="kitchen">KITCHEN</text>
+        </g>
+
+        <!-- Master Bedroom (bottom-left) -->
+        <g class="fp-room" data-room="bedroom" tabindex="0" role="button" aria-label="Master Bedroom">
+          <rect x="16" y="134" width="144" height="50" rx="4" class="fp-zone"/>
+          <text x="88" y="163" class="fp-label" data-fp-label="bedroom">BEDROOM</text>
+        </g>
+
+        <!-- Spa Bathroom (bottom-right) -->
+        <g class="fp-room" data-room="bathroom" tabindex="0" role="button" aria-label="Spa Bathroom">
+          <rect x="164" y="134" width="100" height="50" rx="4" class="fp-zone"/>
+          <text x="214" y="163" class="fp-label" data-fp-label="bathroom">BATHROOM</text>
+        </g>
+
+        <!-- Live Viewing-Cone Radar -->
+        <g id="radarGroup" transform="translate(88, 94)">
+          <g id="radarCone">
+            <path d="M0,0 L-16,-30 A34,34 0 0,1 16,-30 Z" class="fp-radar-cone"/>
+          </g>
+          <circle cx="0" cy="0" r="5" class="fp-radar-dot"/>
+          <circle cx="0" cy="0" r="9" class="fp-radar-ring"/>
+        </g>
+      </svg>
+      <div class="fp-hint" data-i18n="fpHint">Tap any room to jump · Live camera cone</div>
+    </div>
+  </section>
+
+  <!-- Bottom Room Strip / Dock -->
+  <nav class="room-dock glass" aria-label="Rooms">
+    <button class="room-pill active" type="button" data-room="living">
+      <img src="./assets/thumb-living.jpg" alt="Living Room" loading="eager" />
+      <span data-room-label="living">Living Room</span>
+    </button>
+    <button class="room-pill" type="button" data-room="kitchen">
+      <img src="./assets/thumb-kitchen.jpg" alt="Kitchen &amp; Dining" loading="lazy" />
+      <span data-room-label="kitchen">Kitchen</span>
+    </button>
+    <button class="room-pill" type="button" data-room="bedroom">
+      <img src="./assets/thumb-bedroom.jpg" alt="Master Bedroom" loading="lazy" />
+      <span data-room-label="bedroom">Bedroom</span>
+    </button>
+    <button class="room-pill" type="button" data-room="bathroom">
+      <img src="./assets/thumb-bathroom.jpg" alt="Spa Bathroom" loading="lazy" />
+      <span data-room-label="bathroom">Bathroom</span>
+    </button>
+    <button class="room-pill" type="button" data-room="balcony">
+      <img src="./assets/thumb-balcony.jpg" alt="Waterfront Terrace" loading="lazy" />
+      <span data-room-label="balcony">Terrace</span>
+    </button>
+  </nav>
+
+  <!-- White-Label Agency Pitch Drawer -->
+  <div id="agencyDrawer" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="agencyDrawerTitle">
+    <div class="drawer glass-solid">
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-eyebrow" data-i18n="whiteLabelEyebrow">WHITE-LABEL PITCH MODE · 0 PLN SAAS</span>
+          <h2 id="agencyDrawerTitle" data-i18n="agencyDrawerTitle">Agency Branding &amp; Otodom Embed</h2>
+        </div>
+        <button class="modal-close" type="button" data-close="agencyDrawer" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label" for="agencyNameInput" data-i18n="agencyLabel">Live Agency / Landlord Brand Name</label>
+        <input id="agencyNameInput" class="text-input" type="text" placeholder="e.g. Nieruchomości Gdańsk" maxlength="44" />
+        <div class="preset-chips">
+          <button class="chip" type="button" data-preset="GDAŃSK 360° STUDIO">Gdańsk 360° Studio</button>
+          <button class="chip" type="button" data-preset="MOTŁAWA ESTATES">Motława Estates</button>
+          <button class="chip" type="button" data-preset="BALTIC PRIME REALTY">Baltic Prime Realty</button>
+          <button class="chip" type="button" data-preset="TRÓJMIASTO APARTAMENTY">Trójmiasto Apartamenty</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <span class="field-label" data-i18n="accentLabel">Brand Accent Theme</span>
+        <div class="theme-dots">
+          <button class="theme-swatch active" type="button" data-theme="gold" style="--swatch:#d9b87e" title="Champagne Gold"></button>
+          <button class="theme-swatch" type="button" data-theme="baltic" style="--swatch:#6db3e8" title="Baltic Blue"></button>
+          <button class="theme-swatch" type="button" data-theme="emerald" style="--swatch:#5cc79a" title="Emerald"></button>
+          <button class="theme-swatch" type="button" data-theme="terracotta" style="--swatch:#e0866b" title="Gdansk Brick"></button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label" for="directLinkInput" data-i18n="otodomLinkLabel">Direct HTTPS Link (Otodom Editor · OLX · Airbnb · Booking)</label>
+        <div class="copy-row">
+          <input id="directLinkInput" class="text-input mono" type="text" readonly />
+          <button id="copyDirectLink" class="btn-copy" type="button" data-i18n="copy">Copy</button>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <label class="field-label" for="embedCodeInput" data-i18n="embedCodeLabel">Responsive Website &lt;iframe&gt; Embed Code</label>
+        <div class="copy-row copy-row-col">
+          <textarea id="embedCodeInput" class="text-input mono" rows="3" readonly></textarea>
+          <button id="copyEmbedCode" class="btn-copy" type="button" data-i18n="copyEmbed">Copy Embed Code</button>
+        </div>
+      </div>
+
+      <div class="zero-saas-box">
+        <strong data-i18n="zeroSaasTitle">100% Open-Source &amp; Self-Hosted · 0 PLN / Month</strong>
+        <p data-i18n="zeroSaasBody">Powered by MIT-licensed Pannellum hosted locally with zero Matterport, Kuula, or SaaS subscriptions, zero watermarks, and unlimited views on GitHub Pages or your own domain.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MP4 Walkthrough Video Modal -->
+  <div id="videoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="modal-card glass-solid modal-wide">
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-eyebrow" data-i18n="videoEyebrow">0 PLN FFMPEG WALKTHROUGH REEL</span>
+          <h2 id="videoModalTitle" data-i18n="videoTitle">Social &amp; Portal Walkthrough Video (MP4)</h2>
+        </div>
+        <button class="modal-close" type="button" data-close="videoModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="video-wrap">
+        <video id="walkthroughVideo" controls playsinline preload="metadata" poster="./assets/thumb-living.jpg">
+          <source src="./assets/walkthrough-demo.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="modal-footer-row">
+        <p class="muted-note" data-i18n="videoNote">Rendered locally from room photos with FFmpeg — ready for YouTube (accepted by Otodom CRM API), Instagram Reels, and TikTok at 0 PLN.</p>
+        <a class="btn btn-primary" href="./assets/walkthrough-demo.mp4" download="motlawa-loft-walkthrough-demo.mp4" data-i18n="downloadMp4">Download MP4</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Book Viewing Demo Lead Capture Modal -->
+  <div id="bookModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <div class="modal-card glass-solid">
+      <div class="drawer-head">
+        <div>
+          <span class="drawer-eyebrow" data-i18n="leadEyebrow">DEMO LEAD CAPTURE · NO REAL SUBMISSION</span>
+          <h2 id="bookModalTitle" data-i18n="bookTitle">Book a Private Viewing</h2>
+        </div>
+        <button class="modal-close" type="button" data-close="bookModal" aria-label="Close">&times;</button>
+      </div>
+      <form id="leadForm" class="lead-form">
+        <label class="field-label" for="leadName" data-i18n="leadName">Full Name</label>
+        <input id="leadName" class="text-input" type="text" required placeholder="Anna Kowalska" />
+
+        <label class="field-label" for="leadContact" data-i18n="leadContact">Phone or Email</label>
+        <input id="leadContact" class="text-input" type="text" required placeholder="+48 500 000 000" />
+
+        <label class="field-label" for="leadDate" data-i18n="leadDate">Preferred Viewing Day</label>
+        <input id="leadDate" class="text-input" type="date" />
+
+        <label class="field-label" for="leadNote" data-i18n="leadNote">Notes (optional)</label>
+        <textarea id="leadNote" class="text-input" rows="2" placeholder="Morning viewing preferred..."></textarea>
+
+        <button class="btn btn-primary btn-full" type="submit" data-i18n="leadSubmit">Request Viewing (Demo)</button>
+        <p class="muted-note" data-i18n="leadDisclaimer">Client-side demo form for agency pitches — no data is sent to any server.</p>
+      </form>
+      <div id="leadSuccess" class="lead-success hidden">
+        <div class="success-check">&#10003;</div>
+        <h3 data-i18n="leadThanksTitle">Demo Request Captured</h3>
+        <p id="leadSuccessMsg"></p>
+        <button id="leadReset" class="btn glass" type="button" data-i18n="leadAnother">Reset Demo Form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="./vendor/pannellum.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
