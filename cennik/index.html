@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spacery 360° i Wideo Nieruchomości — Gdańsk &amp; Trójmiasto | Cennik</title>
+  <meta name="description" content="Interaktywne spacery 360° i rolki wideo dla mieszkań na wynajem, biur nieruchomości i operatorów apartamentów w Gdańsku. 0 zł abonamentu Matterport." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2310B981' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23F8FAFC'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --border: #E2E8F0;
+      --accent: #0F172A;
+      --emerald: #059669;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+      --amber-soft: #FFFBEB;
+      --amber-ink: #92400E;
+      --radius: 16px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    .brand-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: #E2E8F0;
+      padding: 3px;
+      border-radius: 999px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .lang-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #F8FAFC;
+      border-radius: 20px;
+      padding: 26px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6EE7B7;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: 25px;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .hero p {
+      font-size: 14.5px;
+      color: #CBD5E1;
+      max-width: 62ch;
+      margin-bottom: 16px;
+    }
+    .trust-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .trust-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #E2E8F0;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    /* Live Demos */
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--subtle);
+      margin: 22px 0 10px;
+    }
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .demo-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .demo-card:hover {
+      transform: translateY(-1px);
+      border-color: #94A3B8;
+    }
+    .demo-meta h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+    .demo-meta p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .demo-cta {
+      flex-shrink: 0;
+      background: var(--ink);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    /* Pricing Cards */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .plan.featured {
+      border: 2px solid var(--emerald);
+      box-shadow: 0 10px 28px rgba(5, 150, 105, 0.11);
+    }
+    .plan-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .badge-neutral { background: #F1F5F9; color: #334155; }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-ink); }
+
+    .plan h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+    }
+    .plan-tagline {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .price-block {
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .price-main {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .price-unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .price-sub {
+      font-size: 12.5px;
+      color: var(--subtle);
+      margin-top: 4px;
+    }
+    .feat-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex: 1;
+    }
+    .feat-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 13.5px;
+      color: #1E293B;
+    }
+    .check {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .plan-note {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .step h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .step p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Footer CTA */
+    .footer-cta {
+      margin-top: 22px;
+      background: var(--ink);
+      color: #F8FAFC;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+    }
+    .footer-cta h2 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .footer-cta p {
+      font-size: 13.5px;
+      color: #CBD5E1;
+      max-width: 52ch;
+      margin: 0 auto 14px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-light {
+      display: inline-block;
+      background: #10B981;
+      color: #052E16;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .btn-outline {
+      display: inline-block;
+      background: transparent;
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+    }
+    .footnote {
+      text-align: center;
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 16px;
+    }
+
+    @media (min-width: 720px) {
+      .wrap { padding: 28px 24px 72px; }
+      .hero { padding: 36px 34px; }
+      .hero h1 { font-size: 34px; }
+      .demo-grid { grid-template-columns: 1fr 1fr; }
+      .pricing-grid { grid-template-columns: repeat(3, 1fr); }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot">360°</span>
+        <span data-i18n="brand">Gdańsk 360° Studio</span>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button class="lang-btn active" id="btn-pl" type="button" onclick="setLang('pl')">PL</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <span class="eyebrow" data-i18n="eyebrow">Gdańsk · Sopot · Gdynia · Realizacja 24h</span>
+      <h1 data-i18n="heroTitle">Spacery 360° i wideo dla mieszkań — 0 zł abonamentu</h1>
+      <p data-i18n="heroSub">Interaktywne spacery wirtualne, plany pięter i pionowe rolki wideo (IG / TikTok / YouTube) gotowe do Otodom, OLX, Trojmiasto.pl i stron apartamentów. Płacisz za realizację — bez miesięcznych opłat Matterport.</p>
+      <div class="trust-row">
+        <span class="trust-pill" data-i18n="pill1">0 zł / mies. za hosting</span>
+        <span class="trust-pill" data-i18n="pill2">Otodom · OLX · Trojmiasto</span>
+        <span class="trust-pill" data-i18n="pill3">Wersja PL + EN dla ekspatów</span>
+      </div>
+    </section>
+
+    <div class="section-label" data-i18n="demosLabel">Zobacz działające przykłady na telefonie</div>
+    <section class="demo-grid">
+      <a class="demo-card" id="demo-link-1" href="https://jayvibe007.github.io/gdansk-virtual-tour-demo/?lang=pl" target="_blank" rel="noopener">
+        <div class="demo-meta">
+          <h3 data-i18n="demo1Title">Demo 1: Apartament Motława Loft (5 pokoi 360°)</h3>
+          <p data-i18n="demo1Sub">Interaktywny rzut z radarem, auto-spacer i tryb marki biura (White-Label).</p>
+        </div>
+        <span class="demo-cta" data-i18n="openDemo">Otwórz →</span>
+      </a>
+      <a class="demo-card" id="demo-link-2" href="https://jayvibe007.github.io/gdansk-virtual-tour-demo/pitch-gdansk/" target="_blank" rel="noopener">
+        <div class="demo-meta">
+          <h3 data-i18n="demo2Title">Demo 2: Gdańsk Śródmieście 74 m² + Rolka MP4</h3>
+          <p data-i18n="demo2Sub">Koncepcja spaceru 360° + gotowa 16-sekundowa rolka wideo na social media.</p>
+        </div>
+        <span class="demo-cta" data-i18n="openDemo">Otwórz →</span>
+      </a>
+    </section>
+
+    <div class="section-label" data-i18n="pricingLabel">Cennik — 3 proste pakiety</div>
+    <section class="pricing-grid">
+      <!-- Tier 1: Private Landlord -->
+      <article class="plan">
+        <span class="plan-badge badge-neutral" data-i18n="t1Badge">Właściciel mieszkania</span>
+        <h2 data-i18n="t1Title">Pakiet Właściciel</h2>
+        <p class="plan-tagline" data-i18n="t1Tag">„Nagraj raz, używaj przy każdym najmie”</p>
+        <div class="price-block">
+          <div class="price-main">449 <span class="price-unit" data-i18n="t1Unit">PLN jednorazowo</span></div>
+          <div class="price-sub" data-i18n="t1Range">390–490 PLN zależnie od metrażu · bez abonamentu</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="check">✓</span><span data-i18n="t1f1">Stały link HTTPS do spaceru 360° (Otodom, OLX, Trojmiasto)</span></li>
+          <li><span class="check">✓</span><span data-i18n="t1f2">Pionowa rolka wideo MP4 (16 s) na IG / TikTok / YouTube</span></li>
+          <li><span class="check">✓</span><span data-i18n="t1f3">Interaktywny rzut mieszkania z kierunkiem patrzenia</span></li>
+          <li><span class="check">✓</span><span data-i18n="t1f4">0 zł / mies. za utrzymanie linku — wracasz do niego za rok za darmo</span></li>
+        </ul>
+        <div class="plan-note" data-i18n="t1Note">Idealny pod wynajem długoterminowy i sprzedaż bez pośredników.</div>
+      </article>
+
+      <!-- Tier 2: Agency Retainer -->
+      <article class="plan featured">
+        <span class="plan-badge badge-emerald" data-i18n="t2Badge">Najczęstszy wybór biur</span>
+        <h2 data-i18n="t2Title">Pakiet Biuro Nieruchomości</h2>
+        <p class="plan-tagline" data-i18n="t2Tag">Stała przewaga na każdym ogłoszeniu pod marką Twojego biura</p>
+        <div class="price-block">
+          <div class="price-main">1 900 <span class="price-unit" data-i18n="t2Unit">PLN / mies.</span></div>
+          <div class="price-sub" data-i18n="t2Range">Do 6 mieszkań / mies. · lub 350 PLN / mieszkanie pojedynczo</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="check">✓</span><span data-i18n="t2f1">White-label: nazwa i logo Twojego biura, zero znaków wodnych</span></li>
+          <li><span class="check">✓</span><span data-i18n="t2f2">Dwujęzyczne spacery PL / EN dla najemców korporacyjnych i ekspatów</span></li>
+          <li><span class="check">✓</span><span data-i18n="t2f3">Gotowy link na Otodom / OLX + kod &lt;iframe&gt; na stronę biura</span></li>
+          <li><span class="check">✓</span><span data-i18n="t2f4">Realizacja w 24h + 1. mieszkanie testowe GRATIS</span></li>
+        </ul>
+        <div class="plan-note" data-i18n="t2Note">1. mieszkanie w Gdańsku robimy za 0 zł — sprawdzasz efekt bez ryzyka.</div>
+      </article>
+
+      <!-- Tier 3: Short-Term Rentals -->
+      <article class="plan">
+        <span class="plan-badge badge-amber" data-i18n="t3Badge">Airbnb &amp; Booking</span>
+        <h2 data-i18n="t3Title">Pakiet Apartamenty &amp; Najem Krótkoterminowy</h2>
+        <p class="plan-tagline" data-i18n="t3Tag">Więcej rezerwacji bezpośrednich bez 15–18% prowizji portali</p>
+        <div class="price-block">
+          <div class="price-main">2 500 <span class="price-unit" data-i18n="t3Unit">PLN / mies.</span></div>
+          <div class="price-sub" data-i18n="t3Range">Lub wycena indywidualna pod portfolio apartamentów</div>
+        </div>
+        <ul class="feat-list">
+          <li><span class="check">✓</span><span data-i18n="t3f1">Spacery 360° i pionowe rolki wideo dla apartamentów w portfolio</span></li>
+          <li><span class="check">✓</span><span data-i18n="t3f2">Własna strona do rezerwacji bezpośrednich (0% prowizji OTA)</span></li>
+          <li><span class="check">✓</span><span data-i18n="t3f3">Wersje językowe PL / EN dla turystów zagranicznych (Wyspa Spichrzów, Sopot)</span></li>
+          <li><span class="check">✓</span><span data-i18n="t3f4">Dwie rezerwacje bezpośrednie pokrywają koszt całego pakietu</span></li>
+        </ul>
+        <div class="plan-note" data-i18n="t3Note">Dla operatorów zarządzających wieloma apartamentami w Trójmieście.</div>
+      </article>
+    </section>
+
+    <div class="section-label" data-i18n="howLabel">Jak to działa</div>
+    <section class="steps">
+      <div class="step">
+        <span class="step-num">1</span>
+        <div>
+          <h3 data-i18n="s1Title">20 minut na miejscu</h3>
+          <p data-i18n="s1Body">Przyjeżdżamy w Gdańsku/Sopocie z kompaktowym sprzętem 360° (lub tworzymy rolkę zdalnie z Twoich zdjęć).</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <div>
+          <h3 data-i18n="s2Title">Gotowe w 24 godziny</h3>
+          <p data-i18n="s2Body">Otrzymujesz gotowy link HTTPS do ogłoszenia, kod na stronę oraz pionową rolkę MP4 do publikacji.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <div>
+          <h3 data-i18n="s3Title">Zero opłat miesięcznych</h3>
+          <p data-i18n="s3Body">Otwarta technologia webowa — Twój spacer działa płynnie na telefonach bez abonamentu Matterport.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="footer-cta">
+      <h2 data-i18n="ctaTitle">Chcesz przetestować na 1 mieszkaniu w Gdańsku za darmo?</h2>
+      <p data-i18n="ctaSub">Odpisz na wiadomość lub podeślij link do wybranego ogłoszenia — przygotujemy pokazowy spacer 360° i rolkę wideo w 24h.</p>
+      <div class="cta-row">
+        <a class="btn-light" id="cta-demo-1" href="https://jayvibe007.github.io/gdansk-virtual-tour-demo/?lang=pl" target="_blank" rel="noopener" data-i18n="ctaBtn1">Sprawdź Demo 360°</a>
+        <a class="btn-outline" id="cta-demo-2" href="https://jayvibe007.github.io/gdansk-virtual-tour-demo/pitch-gdansk/" target="_blank" rel="noopener" data-i18n="ctaBtn2">Zobacz Przykład z Gdańska</a>
+      </div>
+    </section>
+
+    <p class="footnote" data-i18n="footnote">Gdańsk · Sopot · Gdynia · Wszystkie ceny netto · Hosting 360° w cenie (0 zł / mies.)</p>
+  </div>
+
+  <script>
+    const copy = {
+      pl: {
+        brand: "Gdańsk 360° Studio",
+        eyebrow: "Gdańsk · Sopot · Gdynia · Realizacja 24h",
+        heroTitle: "Spacery 360° i wideo dla mieszkań — 0 zł abonamentu",
+        heroSub: "Interaktywne spacery wirtualne, plany pięter i pionowe rolki wideo (IG / TikTok / YouTube) gotowe do Otodom, OLX, Trojmiasto.pl i stron apartamentów. Płacisz za realizację — bez miesięcznych opłat Matterport.",
+        pill1: "0 zł / mies. za hosting",
+        pill2: "Otodom · OLX · Trojmiasto",
+        pill3: "Wersja PL + EN dla ekspatów",
+        demosLabel: "Zobacz działające przykłady na telefonie",
+        demo1Title: "Demo 1: Apartament Motława Loft (5 pokoi 360°)",
+        demo1Sub: "Interaktywny rzut z radarem, auto-spacer i tryb marki biura (White-Label).",
+        demo2Title: "Demo 2: Gdańsk Śródmieście 74 m² + Rolka MP4",
+        demo2Sub: "Koncepcja spaceru 360° + gotowa 16-sekundowa rolka wideo na social media.",
+        openDemo: "Otwórz →",
+        pricingLabel: "Cennik — 3 proste pakiety",
+        t1Badge: "Właściciel mieszkania",
+        t1Title: "Pakiet Właściciel",
+        t1Tag: "„Nagraj raz, używaj przy każdym najmie”",
+        t1Unit: "PLN jednorazowo",
+        t1Range: "390–490 PLN zależnie od metrażu · bez abonamentu",
+        t1f1: "Stały link HTTPS do spaceru 360° (Otodom, OLX, Trojmiasto)",
+        t1f2: "Pionowa rolka wideo MP4 (16 s) na IG / TikTok / YouTube",
+        t1f3: "Interaktywny rzut mieszkania z kierunkiem patrzenia",
+        t1f4: "0 zł / mies. za utrzymanie linku — wracasz do niego za rok za darmo",
+        t1Note: "Idealny pod wynajem długoterminowy i sprzedaż bez pośredników.",
+        t2Badge: "Najczęstszy wybór biur",
+        t2Title: "Pakiet Biuro Nieruchomości",
+        t2Tag: "Stała przewaga na każdym ogłoszeniu pod marką Twojego biura",
+        t2Unit: "PLN / mies.",
+        t2Range: "Do 6 mieszkań / mies. · lub 350 PLN / mieszkanie pojedynczo",
+        t2f1: "White-label: nazwa i logo Twojego biura, zero znaków wodnych",
+        t2f2: "Dwujęzyczne spacery PL / EN dla najemców korporacyjnych i ekspatów",
+        t2f3: "Gotowy link na Otodom / OLX + kod <iframe> na stronę biura",
+        t2f4: "Realizacja w 24h + 1. mieszkanie testowe GRATIS",
+        t2Note: "1. mieszkanie w Gdańsku robimy za 0 zł — sprawdzasz efekt bez ryzyka.",
+        t3Badge: "Airbnb & Booking",
+        t3Title: "Pakiet Apartamenty & Najem Krótkoterminowy",
+        t3Tag: "Więcej rezerwacji bezpośrednich bez 15–18% prowizji portali",
+        t3Unit: "PLN / mies.",
+        t3Range: "Lub wycena indywidualna pod portfolio apartamentów",
+        t3f1: "Spacery 360° i pionowe rolki wideo dla apartamentów w portfolio",
+        t3f2: "Własna strona do rezerwacji bezpośrednich (0% prowizji OTA)",
+        t3f3: "Wersje językowe PL / EN dla turystów zagranicznych (Wyspa Spichrzów, Sopot)",
+        t3f4: "Dwie rezerwacje bezpośrednie pokrywają koszt całego pakietu",
+        t3Note: "Dla operatorów zarządzających wieloma apartamentami w Trójmieście.",
+        howLabel: "Jak to działa",
+        s1Title: "20 minut na miejscu",
+        s1Body: "Przyjeżdżamy w Gdańsku/Sopocie z kompaktowym sprzętem 360° (lub tworzymy rolkę zdalnie z Twoich zdjęć).",
+        s2Title: "Gotowe w 24 godziny",
+        s2Body: "Otrzymujesz gotowy link HTTPS do ogłoszenia, kod na stronę oraz pionową rolkę MP4 do publikacji.",
+        s3Title: "Zero opłat miesięcznych",
+        s3Body: "Otwarta technologia webowa — Twój spacer działa płynnie na telefonach bez abonamentu Matterport.",
+        ctaTitle: "Chcesz przetestować na 1 mieszkaniu w Gdańsku za darmo?",
+        ctaSub: "Odpisz na wiadomość lub podeślij link do wybranego ogłoszenia — przygotujemy pokazowy spacer 360° i rolkę wideo w 24h.",
+        ctaBtn1: "Sprawdź Demo 360°",
+        ctaBtn2: "Zobacz Przykład z Gdańska",
+        footnote: "Gdańsk · Sopot · Gdynia · Wszystkie ceny netto · Hosting 360° w cenie (0 zł / mies.)"
+      },
+      en: {
+        brand: "Gdańsk 360° Studio",
+        eyebrow: "Gdańsk · Sopot · Gdynia · 24h Turnaround",
+        heroTitle: "360° Virtual Tours & Reels for Properties — 0 PLN Monthly Fees",
+        heroSub: "Interactive 360° walk-in tours, floor plan radars, and vertical walkthrough Reels (IG / TikTok / YouTube) ready for Otodom, OLX, Trojmiasto.pl, and direct-booking sites. Zero Matterport subscriptions.",
+        pill1: "0 PLN / month hosting",
+        pill2: "Otodom · OLX · Trojmiasto",
+        pill3: "Bilingual PL + EN for expats",
+        demosLabel: "Test live interactive demos on your phone",
+        demo1Title: "Demo 1: Motława Loft Apartment (5 Rooms 360°)",
+        demo1Sub: "Interactive floor plan with live radar, guided auto-walkthrough, and Agency White-Label mode.",
+        demo2Title: "Demo 2: Gdańsk Old Town 74 m² + MP4 Reel",
+        demo2Sub: "Tailored 360° rental concept plus a ready-to-post 16-second vertical walkthrough Reel.",
+        openDemo: "Open →",
+        pricingLabel: "Pricing — 3 Clear Packages",
+        t1Badge: "Private Landlord",
+        t1Title: "Private Landlord Pack",
+        t1Tag: "“Shoot once, reuse forever”",
+        t1Unit: "PLN one-time",
+        t1Range: "390–490 PLN depending on m² · zero recurring fees",
+        t1f1: "Permanent 360° interactive HTTPS tour link (Otodom, OLX, Trojmiasto)",
+        t1f2: "16s vertical MP4 walkthrough Reel for Instagram, TikTok & YouTube",
+        t1f3: "Interactive floor plan overlay with live viewing direction",
+        t1f4: "0 PLN/month hosting — reuse the exact same link every tenant turnover",
+        t1Note: "Built for private landlords who hate paying monthly hosting or re-shooting photos.",
+        t2Badge: "Most Popular for Agencies",
+        t2Title: "Agency Retainer",
+        t2Tag: "Your brand on every listing — faster lets, fewer wasted viewings",
+        t2Unit: "PLN / mo",
+        t2Range: "Up to 6 flats / month · or 350 PLN / flat pay-as-you-go",
+        t2f1: "100% White-Label: your agency logo & name, zero watermarks",
+        t2f2: "Bilingual PL / EN tours tailored for expats & corporate relocations",
+        t2f3: "Otodom / OLX link + copy-paste <iframe> embed for your agency site",
+        t2f4: "24h delivery + 1st test flat shot completely FREE",
+        t2Note: "First Gdańsk flat is 0 PLN — see the enquiries before you commit.",
+        t3Badge: "Airbnb & Booking",
+        t3Title: "Airbnb & Short-Term Rental Managers",
+        t3Tag: "Win direct bookings and stop paying 15–18% OTA commissions",
+        t3Unit: "PLN / mo",
+        t3Range: "Or custom pricing across your full apartment portfolio",
+        t3f1: "360° walk-in tours + vertical Reels across your flagship units",
+        t3f2: "Custom direct-booking website so repeat guests book commission-free",
+        t3f3: "Bilingual PL / EN experience for international tourists (Wyspa Spichrzów, Sopot)",
+        t3f4: "Just two direct bookings cover the entire monthly package",
+        t3Note: "Designed for multi-unit short-term rental & aparthotel operators in Tri-City.",
+        howLabel: "How It Works",
+        s1Title: "20-minute on-site shoot",
+        s1Body: "We visit the flat in Gdańsk or Sopot with compact 360° gear (or build a Reel remotely from listing photos).",
+        s2Title: "Delivered in 24 hours",
+        s2Body: "You receive a permanent HTTPS tour link, website embed code, and a vertical MP4 walkthrough Reel.",
+        s3Title: "Zero monthly SaaS fees",
+        s3Body: "Open-source web viewer runs smoothly on every phone with no Matterport hosting bill.",
+        ctaTitle: "Want a free test flat in Gdańsk?",
+        ctaSub: "Reply to the message or send a link to one of your listings — we’ll deliver a branded 360° tour and Reel in 24h.",
+        ctaBtn1: "Open 360° Demo",
+        ctaBtn2: "View Gdańsk Rental Example",
+        footnote: "Gdańsk · Sopot · Gdynia · All prices net · 360° hosting included (0 PLN / month)"
+      }
+    };
+
+    function setLang(lang) {
+      const l = lang === "en" ? "en" : "pl";
+      document.documentElement.lang = l;
+      document.getElementById("btn-pl").classList.toggle("active", l === "pl");
+      document.getElementById("btn-en").classList.toggle("active", l === "en");
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (copy[l][key]) el.textContent = copy[l][key];
+      });
+      const d1 = l === "en"
+        ? "https://jayvibe007.github.io/gdansk-virtual-tour-demo/"
+        : "https://jayvibe007.github.io/gdansk-virtual-tour-demo/?lang=pl";
+      const d2 = l === "en"
+        ? "https://jayvibe007.github.io/gdansk-virtual-tour-demo/pitch-gdansk/?lang=en"
+        : "https://jayvibe007.github.io/gdansk-virtual-tour-demo/pitch-gdansk/";
+      ["demo-link-1", "cta-demo-1"].forEach(id => document.getElementById(id).href = d1);
+      ["demo-link-2", "cta-demo-2"].forEach(id => document.getElementById(id).href = d2);
+      const url = new URL(window.location.href);
+      if (l === "en") url.searchParams.set("lang", "en");
+      else url.searchParams.delete("lang");
+      window.history.replaceState({}, "", url.toString());
+    }
+
+    const initial = new URLSearchParams(window.location.search).get("lang");
+    if (initial === "en") setLang("en");
+  </script>
+</body>
+</html>
